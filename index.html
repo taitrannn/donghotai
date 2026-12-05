@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f2">
+  <title>Giờ học — Đồng hồ tập trung</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1d3028;
+      --muted: #748078;
+      --green: #2f7658;
+      --green-dark: #22563f;
+      --mint: #e7f1e8;
+      --paper: #fbfcf8;
+      --line: #e8ece5;
+      --orange: #e8a34d;
+      font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 10% 12%, #e8f0e2 0, transparent 32rem),
+        radial-gradient(ellipse at 92% 84%, #f5ead8 0, transparent 29rem),
+        #f5f7f2;
+    }
+
+    button, select { font: inherit; }
+
+    .page {
+      width: min(100% - 40px, 1060px);
+      margin: 0 auto;
+      padding: 38px 0 26px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 38px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 15px;
+      font-weight: 750;
+      letter-spacing: -.02em;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 40px;
+      height: 40px;
+      place-items: center;
+      color: white;
+      background: var(--green);
+      border-radius: 14px;
+      box-shadow: 0 6px 15px #2f76582b;
+    }
+
+    .brand-mark svg { width: 21px; height: 21px; }
+
+    .today {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(285px, .85fr);
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .card {
+      background: #ffffffd9;
+      border: 1px solid #fff;
+      border-radius: 26px;
+      box-shadow: 0 18px 55px #263a2810, 0 2px 8px #263a2808;
+    }
+
+    .timer-card {
+      display: flex;
+      min-height: 515px;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 30px 34px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 750;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background: #a4ada5;
+      border-radius: 50%;
+    }
+
+    .is-running .status-dot {
+      background: #56a875;
+      box-shadow: 0 0 0 4px #56a87520;
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes pulse { 50% { box-shadow: 0 0 0 7px #56a87508; } }
+
+    h1 {
+      margin: 14px 0 0;
+      font-size: clamp(24px, 3vw, 30px);
+      letter-spacing: -.045em;
+    }
+
+    .timer {
+      margin: 48px 0 11px;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(58px, 9vw, 86px);
+      font-weight: 650;
+      letter-spacing: -.075em;
+      line-height: 1;
+    }
+
+    .timer-hint {
+      min-height: 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .progress-wrap {
+      width: min(100%, 390px);
+      margin: 37px 0 32px;
+      text-align: left;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .progress-track {
+      height: 8px;
+      overflow: hidden;
+      background: #edf0eb;
+      border-radius: 10px;
+    }
+
+    .progress-bar {
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, #5e9d72, #2f7658);
+      border-radius: inherit;
+      transition: width .25s ease;
+    }
+
+    .controls {
+      display: flex;
+      width: min(100%, 390px);
+      gap: 12px;
+    }
+
+    .button {
+      display: inline-flex;
+      min-height: 54px;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border: 0;
+      border-radius: 16px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 700;
+      transition: transform .15s ease, background .15s ease, box-shadow .15s ease;
+    }
+
+    .button:hover { transform: translateY(-1px); }
+    .button:active { transform: translateY(0); }
+    .button:focus-visible, select:focus-visible { outline: 3px solid #82b997; outline-offset: 3px; }
+
+    .button svg { width: 18px; height: 18px; }
+
+    .primary {
+      flex: 1;
+      color: #fff;
+      background: var(--green);
+      box-shadow: 0 8px 18px #2f76582b;
+    }
+
+    .primary:hover { background: var(--green-dark); }
+
+    .secondary {
+      min-width: 118px;
+      color: #536057;
+      background: #f0f3ee;
+    }
+
+    .secondary:hover { background: #e8ece6; }
+
+    .side-column {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .goal-card, .note-card { padding: 28px; }
+
+    .card-heading {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .icon-box {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      flex: 0 0 auto;
+      place-items: center;
+      color: var(--green);
+      background: var(--mint);
+      border-radius: 14px;
+    }
+
+    .icon-box svg { width: 20px; height: 20px; }
+
+    h2 {
+      margin: 0;
+      font-size: 16px;
+      letter-spacing: -.025em;
+    }
+
+    .subheading {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .select-label {
+      display: block;
+      margin-bottom: 8px;
+      color: #626e65;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    select {
+      width: 100%;
+      min-height: 48px;
+      padding: 0 14px;
+      color: var(--ink);
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .goal-caption {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .goal-caption strong { color: var(--green); }
+
+    .note-card {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      background: #fffaf1;
+      border-color: #fffaf1;
+    }
+
+    .note-card::after {
+      position: absolute;
+      right: -25px;
+      bottom: -40px;
+      width: 130px;
+      height: 130px;
+      border: 1px solid #eedcba80;
+      border-radius: 50%;
+      box-shadow: 0 0 0 18px #eedcba20, 0 0 0 36px #eedcba12;
+      content: "";
+    }
+
+    .note-card .icon-box {
+      color: #a97029;
+      background: #f8ebd3;
+    }
+
+    .note-card blockquote {
+      position: relative;
+      z-index: 1;
+      margin: 26px 0 0;
+      color: #59645b;
+      font-size: 15px;
+      line-height: 1.8;
+    }
+
+    .note-card blockquote strong { color: #8a642f; }
+
+    footer {
+      padding-top: 22px;
+      color: #929b93;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    @media (max-width: 720px) {
+      .page { width: min(100% - 28px, 520px); padding-top: 22px; }
+      header { margin-bottom: 22px; }
+      main { grid-template-columns: 1fr; gap: 16px; }
+      .timer-card { min-height: auto; padding: 32px 22px 26px; }
+      .timer { margin-top: 38px; font-size: clamp(56px, 15vw, 76px); }
+      .progress-wrap { margin: 30px 0 26px; }
+      .side-column { gap: 16px; }
+      .goal-card, .note-card { padding: 22px; }
+      .note-card blockquote { margin-top: 14px; }
+      footer { padding: 18px 4px 4px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 1.5M9 2h6M12 2v3"></path></svg>
+        </span>
+        <span>Giờ học</span>
+      </div>
+      <time class="today" id="today"></time>
+    </header>
+
+    <main>
+      <section class="card timer-card" id="timerCard" aria-labelledby="page-title">
+        <div class="eyebrow" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="status">Sẵn sàng tập trung</span>
+        </div>
+        <h1 id="page-title">Một chút mỗi ngày</h1>
+        <div class="timer" id="timer" role="timer" aria-label="Thời gian đã học">00:00:00</div>
+        <div class="timer-hint" id="timerHint">Bắt đầu khi bạn đã sẵn sàng.</div>
+
+        <div class="progress-wrap">
+          <div class="progress-label">
+            <span>Tiến độ mục tiêu</span>
+            <span id="progressText">0%</span>
+          </div>
+          <div class="progress-track" id="progressTrack" role="progressbar" aria-label="Tiến độ mục tiêu học tập" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="progress-bar" id="progressBar"></div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button class="button primary" id="toggleButton" type="button">
+            <svg id="toggleIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"></path></svg>
+            <span id="toggleText">Bắt đầu học</span>
+          </button>
+          <button class="button secondary" id="resetButton" type="button" aria-label="Đặt lại đồng hồ">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"></path><path d="M3 3v5h5"></path></svg>
+            Đặt lại
+          </button>
+        </div>
+      </section>
+
+      <aside class="side-column" aria-label="Mục tiêu và gợi ý học tập">
+        <section class="card goal-card" aria-labelledby="goal-title">
+          <div class="card-heading">
+            <span class="icon-box" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3m0 12v3M3 12h3m12 0h3"></path><circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="2"></circle></svg>
+            </span>
+            <div>
+              <h2 id="goal-title">Mục tiêu phiên học</h2>
+              <p class="subheading">Chọn khoảng thời gian phù hợp</p>
+            </div>
+          </div>
+          <label class="select-label" for="goalSelect">Thời lượng mục tiêu</label>
+          <select id="goalSelect">
+            <option value="1500">25 phút — tập trung ngắn</option>
+            <option value="3000" selected>50 phút — một phiên học</option>
+            <option value="5400">90 phút — học chuyên sâu</option>
+          </select>
+          <div class="goal-caption">
+            <span>Thời gian đã học</span>
+            <strong id="goalElapsed">0 / 50 phút</strong>
+          </div>
+        </section>
+
+        <section class="card note-card" aria-labelledby="tip-title">
+          <div class="card-heading">
+            <span class="icon-box" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6m-5 3h4m-2-19a7 7 0 0 0-4 12.75c.55.37.9.97.9 1.63h6.2c0-.66.35-1.26.9-1.63A7 7 0 0 0 12 2z"></path></svg>
+            </span>
+            <div>
+              <h2 id="tip-title">Một lời nhắc nhỏ</h2>
+              <p class="subheading">Để việc học nhẹ nhàng hơn</p>
+            </div>
+          </div>
+          <blockquote>Hãy chọn <strong>một việc quan trọng nhất</strong> cho phiên này. Tập trung vào từng bước nhỏ — bạn không cần làm tất cả cùng lúc.</blockquote>
+        </section>
+      </aside>
+    </main>
+    <footer>Thời gian được lưu tự động trên thiết bị của bạn.</footer>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "gio-hoc-stopwatch-v1";
+      const timer = document.getElementById("timer");
+      const timerCard = document.getElementById("timerCard");
+      const status = document.getElementById("status");
+      const timerHint = document.getElementById("timerHint");
+      const toggleButton = document.getElementById("toggleButton");
+      const toggleText = document.getElementById("toggleText");
+      const toggleIcon = document.getElementById("toggleIcon");
+      const goalSelect = document.getElementById("goalSelect");
+      const progressText = document.getElementById("progressText");
+      const progressBar = document.getElementById("progressBar");
+      const progressTrack = document.getElementById("progressTrack");
+      const goalElapsed = document.getElementById("goalElapsed");
+
+      let saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") || {};
+      } catch (error) {
+        console.warn("Không thể đọc dữ liệu đồng hồ đã lưu.", error);
+      }
+
+      let elapsedBeforeStart = Number.isFinite(saved.elapsed) && saved.elapsed > 0 ? saved.elapsed : 0;
+      let startedAt = Number.isFinite(saved.startedAt) && saved.startedAt > 0 ? saved.startedAt : null;
+      if (startedAt && startedAt > Date.now()) startedAt = null;
+      if (["1500", "3000", "5400"].includes(String(saved.goal))) goalSelect.value = String(saved.goal);
+
+      const elapsed = () => elapsedBeforeStart + (startedAt ? Date.now() - startedAt : 0);
+
+      function save() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            elapsed: elapsed(),
+            startedAt,
+            goal: goalSelect.value
+          }));
+        } catch (error) {
+          console.warn("Không thể lưu dữ liệu đồng hồ trên thiết bị này.", error);
+        }
+      }
+
+      function formatTime(milliseconds) {
+        const totalSeconds = Math.floor(milliseconds / 1000);
+        const hours = Math.floor(totalSeconds / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
+        return [hours, minutes, seconds].map(value => String(value).padStart(2, "0")).join(":");
+      }
+
+      function render() {
+        const currentElapsed = elapsed();
+        const goalSeconds = Number(goalSelect.value);
+        const goalMilliseconds = goalSeconds * 1000;
+        const percent = Math.min(100, Math.floor(currentElapsed / goalMilliseconds * 100));
+        const elapsedMinutes = Math.floor(currentElapsed / 60000);
+
+        timer.textContent = formatTime(currentElapsed);
+        timer.setAttribute("aria-label", `Thời gian đã học ${formatTime(currentElapsed)}`);
+        progressText.textContent = `${percent}%`;
+        progressBar.style.width = `${percent}%`;
+        progressTrack.setAttribute("aria-valuenow", String(percent));
+        goalElapsed.textContent = `${elapsedMinutes} / ${goalSeconds / 60} phút`;
+
+        if (startedAt) {
+          timerCard.classList.add("is-running");
+          status.textContent = "Đang tập trung";
+          timerHint.textContent = percent >= 100 ? "Bạn đã hoàn thành mục tiêu — tuyệt vời!" : "Cứ tập trung vào việc trước mắt nhé.";
+          toggleText.textContent = "Tạm dừng";
+          toggleIcon.innerHTML = '<path d="M7 5h4v14H7zM14 5h4v14h-4z"></path>';
+        } else {
+          timerCard.classList.remove("is-running");
+          status.textContent = currentElapsed > 0 ? "Đã tạm dừng" : "Sẵn sàng tập trung";
+          timerHint.textContent = currentElapsed > 0 ? "Tiến độ của bạn đã được lưu." : "Bắt đầu khi bạn đã sẵn sàng.";
+          toggleText.textContent = currentElapsed > 0 ? "Học tiếp" : "Bắt đầu học";
+          toggleIcon.innerHTML = '<path d="M8 5.5v13l10-6.5z"></path>';
+        }
+      }
+
+      toggleButton.addEventListener("click", () => {
+        if (startedAt) {
+          elapsedBeforeStart = elapsed();
+          startedAt = null;
+        } else {
+          startedAt = Date.now();
+        }
+        save();
+        render();
+      });
+
+      document.getElementById("resetButton").addEventListener("click", () => {
+        elapsedBeforeStart = 0;
+        startedAt = null;
+        save();
+        render();
+        toggleButton.focus();
+      });
+
+      goalSelect.addEventListener("change", () => {
+        save();
+        render();
+      });
+
+      document.addEventListener("keydown", event => {
+        if (event.code === "Space" && !event.repeat && !["BUTTON", "SELECT", "INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
+          event.preventDefault();
+          toggleButton.click();
+        }
+      });
+
+      const now = new Date();
+      document.getElementById("today").textContent = new Intl.DateTimeFormat("vi-VN", {
+        weekday: "long", day: "numeric", month: "long"
+      }).format(now);
+      document.getElementById("today").dateTime = now.toISOString().slice(0, 10);
+
+      render();
+      window.setInterval(render, 250);
+    })();
+  </script>
+</body>
+</html>
